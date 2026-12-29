@@ -1,0 +1,11 @@
+#!name = AWS 節點流量監控
+#!desc = 每小時統計香港50GB/AWS新加坡300GB/AWS日本300GB流量, 80%/90%提醒
+#!author = Mia (for Vinson)
+
+[Argument]
+mcp_url = input,"https://loon-ios-1f02d8.taild3ec28.ts.net/mcp",tag=MCP 地址
+mcp_key = input,"",tag=MCP Key,desc=填 Loon AI 頁面的授權 Key
+
+[Script]
+cron "0 * * * *" then script("https://raw.githubusercontent.com/Vinson-shan/-loon-plugins/main/aws-traffic-monitor.js", {${mcp_url}, ${mcp_key}}) with tag="AWS 流量監控(定時)"
+generic then script("https://raw.githubusercontent.com/Vinson-shan/-loon-plugins/main/aws-traffic-monitor.js", {${mcp_url}, ${mcp_key}}) with tag="AWS 流量查詢"
