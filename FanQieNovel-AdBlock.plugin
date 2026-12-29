@@ -1,0 +1,49 @@
+#!name=番茄小说去广告
+#!desc=屏蔽番茄小说开屏、章末、底部广告及穿山甲广告SDK请求，尽量不影响听书与金币
+#!author=废材 (for Vinson)
+#!homepage=https://github.com/honue/rules
+
+[Rule]
+# 穿山甲 / 广告投放
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-KEYWORD,pangolin-sdk,REJECT
+DOMAIN-SUFFIX,byteadverts.com,REJECT
+DOMAIN-SUFFIX,ecombdapi.com,REJECT
+DOMAIN-SUFFIX,ecombdimg.com,REJECT
+
+# 番茄/头条广告与活动接口
+DOMAIN,i.snssdk.com,REJECT
+DOMAIN,i-lq.snssdk.com,REJECT
+DOMAIN,is.snssdk.com,REJECT
+DOMAIN,is-lq.snssdk.com,REJECT
+DOMAIN,mcs.snssdk.com,REJECT
+DOMAIN,vas-lf-x.snssdk.com,REJECT
+DOMAIN,dig.bdurl.net,REJECT
+DOMAIN-KEYWORD,zijieapi,REJECT
+DOMAIN,activity-ag.awemeughun.com,REJECT
+DOMAIN,api.iegadp.qq.com,REJECT
+DOMAIN,adim.pinduoduo.com,REJECT
+
+# 西瓜/番茄视频广告源（不拦截 fqnovelvod 听书音频域名本身）
+DOMAIN,v6-novelapp.ixigua.com,REJECT
+
+[URL Rewrite]
+# 穿山甲广告请求
+^https?:\/\/.+\.pangolin-sdk-toutiao\.com\/api\/ad\/union\/sdk\/(get_ads|stats|settings)\/ _ reject
+^https?:\/\/.+\.snssdk\.com\/api\/ad\/.+ _ reject
+# 广告素材
+^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/(obj|img)\/(ad-app-package|ad)\/.+ _ reject
+^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/(obj|img)\/web\.business\.image\/.+ _ reject
+^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/obj\/ad-pattern\/renderer _ reject
+^https?:\/\/.+\.(pglstatp-toutiao|pstatp)\.com\/obj\/ad-site-adstyle-public\/.+ _ reject
+^https?:\/\/.+\.pstatp\.com\/obj\/mosaic-legacy\/.+\?from\=ad _ reject
+^https?:\/\/.+\.byteimg\.com\/tos-cn-i-1yzifmftcy\/(.+)-jpeg\.jpeg _ reject
+# 活动/运营弹窗配置
+^https?:\/\/.+?\.snssdk\.com\/motor\/operation\/activity\/display\/config\/V2\/ _ reject
+^https?:\/\/gurd\.snssdk\.com\/src\/server\/v3\/package _ reject
+# 章末视频广告
+^https?:\/\/v(\d)+-novelapp\.fqnovelvod\.com\/.+\/video\/.+ _ reject
+
+[MITM]
+hostname = *.pangolin-sdk-toutiao.com, *.pglstatp-toutiao.com, *.pstatp.com, *.snssdk.com, *.byteimg.com, *novelapp.fqnovelvod.com, gurd.snssdk.com
