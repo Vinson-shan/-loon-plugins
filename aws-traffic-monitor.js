@@ -1,4 +1,4 @@
-// AWS/Shlii 节点流量监控 - Mia for Vinson
+// AWS 节点流量监控 - Mia for Vinson
 // 每小时统计各节点流量累加, 80%/90% 提醒; 手动运行查看汇总
 const A=(typeof $argument==='object'&&$argument)?$argument:{};
 const MCP_URL=String(A.mcp_url||'https://loon-ios-1f02d8.taild3ec28.ts.net/mcp').trim();
