@@ -42,7 +42,7 @@ if(!MCP_KEY){
           if(pct>=90)alert='⚠️ '+g.name+' 已用超过 90%';
           else if(pct>=80&&!alert)alert=g.name+' 已用超过 80%';
         });
-        const isCron=($script&&$script.name&&$script.name.indexOf('定時')>=0)||($script&&$script.name&&$script.name.indexOf('定时')>=0);
+        const isCron=!!($script&&(String($script.type||'').toLowerCase()==='cron'||String($script.name||'').indexOf('定時')>=0||String($script.name||'').indexOf('定时')>=0));
         if(!isCron||alert)$notification.post('AWS 节点流量',alert||'本地统计估算',lines.join('\n'));
         $done();return;
       }
