@@ -9,10 +9,11 @@ const GROUPS=[
  {name:'AWS日本',nodes:['日本🇯🇵v4','日本🇯🇵v6'],quotaGB:300,baselineMB:22528}
 ];
 const KEY='aws_traffic_v2';
+const IS_CRON=!!(typeof $script!=='undefined'&&$script&&(String($script.type||'').toLowerCase()==='cron'||String($script.name||'').indexOf('定時')>=0||String($script.name||'').indexOf('定时')>=0));
 function fmt(b){b=Number(b)||0;const u=['B','KB','MB','GB','TB'];let i=0;while(b>=1024&&i<4){b/=1024;i++;}return b.toFixed(2)+' '+u[i];}
 function load(){try{return JSON.parse($persistentStore.read(KEY)||'{}');}catch(e){return{};}}
 if(!MCP_KEY){
-  $notification.post('AWS 流量监控','未填 MCP Key','请在插件参数填 Loon AI 页面的授权 Key');
+  if(!IS_CRON)$notification.post('AWS 流量监控','未填 MCP Key','请在插件参数填 Loon AI 页面的授权 Key');
   $done();
 }else{
   const state=load();state.used=state.used||{};const now=Date.now();
@@ -26,7 +27,7 @@ if(!MCP_KEY){
     });
   }
   rpc(1,'initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'aws-monitor',version:'2.0'}},function(err,res,h){
-    if(err){$notification.post('AWS 流量监控','MCP 连接失败',String(err));$done();return;}
+    if(err){if(!IS_CRON)$notification.post('AWS 流量监控','MCP 连接失败',String(err));$done();return;}
     const sid=h['mcp-session-id']||h['Mcp-Session-Id'];if(sid)headers['Mcp-Session-Id']=sid;
     const tasks=[];GROUPS.forEach(function(g){g.nodes.forEach(function(n){tasks.push({g:g,n:n});});});
     let idx=0;
@@ -42,7 +43,7 @@ if(!MCP_KEY){
           if(pct>=90)alert='⚠️ '+g.name+' 已用超过 90%';
           else if(pct>=80&&!alert)alert=g.name+' 已用超过 80%';
         });
-        const isCron=!!($script&&(String($script.type||'').toLowerCase()==='cron'||String($script.name||'').indexOf('定時')>=0||String($script.name||'').indexOf('定时')>=0));
+        const isCron=IS_CRON;
         if(!isCron||alert)$notification.post('AWS 节点流量',alert||'本地统计估算',lines.join('\n'));
         $done();return;
       }
